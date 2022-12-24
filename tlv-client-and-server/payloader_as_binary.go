@@ -59,6 +59,6 @@ func (m *Binary) ReadFrom(r io.Reader) (int64, error) {
 	// read payload
 	*m = make([]byte, size)
 	o, err := r.Read(*m) // payload
-	
+
 	return n + int64(o), err
 }
