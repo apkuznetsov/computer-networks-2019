@@ -91,7 +91,7 @@ func keyValueDeleteHandler(w http.ResponseWriter, r *http.Request) {
 func initTransactionLogger() error {
 	var err error
 
-	transact, err = NewTransactionLogger("transactions.log")
+	transact, err = NewTransactionLoggerFile("transactions.log")
 	if err != nil {
 		return fmt.Errorf("failed to create transaction logger: %w", err)
 	}
