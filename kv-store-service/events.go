@@ -3,7 +3,7 @@ package main
 type EventType byte
 
 const (
-	_                  = iota
+	_                  EventType = iota
 	EventPut EventType = iota
 	EventDelete
 )

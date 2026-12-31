@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- сборка Windows-целевого проекта с не-Windows хостов (macOS CI/разработка) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>Lab3</RootNamespace>
+    <AssemblyName>ftp-client</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

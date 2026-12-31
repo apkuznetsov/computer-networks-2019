@@ -180,7 +180,7 @@
             this.fromTextBox.Name = "fromTextBox";
             this.fromTextBox.Size = new System.Drawing.Size(238, 24);
             this.fromTextBox.TabIndex = 0;
-            this.fromTextBox.Text = "test@mail.ru";
+            this.fromTextBox.Text = "you@example.com";
             // 
             // senderGroupBox
             // 
