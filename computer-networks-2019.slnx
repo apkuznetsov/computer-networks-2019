@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ftp-client/ftp-client.csproj" />
+  <Project Path="smtp-client/smtp-client.csproj" />
+</Solution>

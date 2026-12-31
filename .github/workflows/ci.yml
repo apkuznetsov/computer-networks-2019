@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main, refactoring]
+  pull_request:
+    branches: [main]
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: Go modules (workspace prefixes)
+        run: |
+          go test -count=1 -timeout 120s \
+            ./tcp-client-and-server/... ./tcp-proxy/... ./udp-client-and-server/... \
+            ./tftp-client-and-server/... ./tlv-client-and-server/... \
+            ./http-clients/... ./kv-store-service/...
+      - name: Race checks
+        run: |
+          go test -race -count=1 -timeout 180s ./kv-store-service/... ./http-clients/...
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile web crawler
+        run: javac -d build-crawler http-client-web-crawler/src/webcrawler/*.java
+  csharp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build solution (Windows-targeted projects from Linux)
+        run: dotnet build computer-networks-2019.slnx

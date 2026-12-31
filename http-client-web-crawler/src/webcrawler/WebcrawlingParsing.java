@@ -3,11 +3,12 @@ package webcrawler;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.MalformedURLException;
 import java.net.CookieHandler;
 import java.net.CookieManager;
 import java.net.CookiePolicy;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -23,7 +24,14 @@ public class WebcrawlingParsing {
     try {
       CookieHandler.setDefault(new CookieManager(null, CookiePolicy.ACCEPT_ALL));
       HttpURLConnection.setFollowRedirects(false);
-      URLConnection urlConnection = new URL(url).openConnection();
+      // JDK 20+: конструктор URL(String) deprecated — канон: URI -> URL
+      URLConnection urlConnection;
+      try {
+        urlConnection = URI.create(url).toURL().openConnection();
+      } catch (IllegalArgumentException exc) {
+        // некорректный/относительный URL: та же реакция, что давал MalformedURLException
+        throw new MalformedURLException(exc.getMessage());
+      }
       if (urlConnection != null) {
         urlConnection.setRequestProperty("User-Agent",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:63.0) Gecko/20100101 Firefox/63.0");

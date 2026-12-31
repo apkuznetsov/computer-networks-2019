@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Mail;
 using System.Net.Mime;
 
@@ -30,7 +30,9 @@ namespace Lab4
 
             if (attachment_ != "")
             {
-                Attachment attachment = new Attachment(attachment_, MediaTypeNames.Application.Pdf);
+                // Конструктор сам определяет содержимое по файлу; тип — generic
+                // application/octet-stream вместо прежнего «всегда PDF».
+                Attachment attachment = new Attachment(attachment_);
                 mailMessage.Attachments.Add(attachment);
             }
             #endregion

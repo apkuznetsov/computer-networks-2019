@@ -1,4 +1,4 @@
-﻿namespace Lab3
+namespace Lab3
 {
     partial class Form1
     {
@@ -87,7 +87,7 @@
             this.textBoxPassword.Name = "textBoxPassword";
             this.textBoxPassword.Size = new System.Drawing.Size(126, 20);
             this.textBoxPassword.TabIndex = 5;
-            this.textBoxPassword.Text = "12345";
+            this.textBoxPassword.Text = "your-password";
             // 
             // buttonStart
             // 
