@@ -12,6 +12,7 @@ func Middleware(next http.Handler) http.Handler {
 			if r.Method == http.MethodTrace {
 				http.Error(w, "Method not allowed",
 					http.StatusMethodNotAllowed)
+				return
 			}
 
 			w.Header().Set("X-Content-Type-Options", "nosniff")

@@ -1,0 +1,11 @@
+go 1.27
+
+use (
+	./http-clients
+	./tcp-client-and-server
+	./tcp-proxy
+	./tftp-client-and-server
+	./tlv-client-and-server
+	./udp-client-and-server
+	./kv-store-service
+)

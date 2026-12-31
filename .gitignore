@@ -11,3 +11,15 @@
 
 .idea/
 */.vs/*
+
+# гигиена конвейера (план P1)
+.env
+.env.*
+!.env.example
+.DS_Store
+.dsh*
+.kilo/
+.kilocode/
+vendor/
+*.class
+go.work.sum

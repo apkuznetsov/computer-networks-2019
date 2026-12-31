@@ -1,0 +1,9 @@
+computer-networks-2019
+Copyright 2026 Andrey Kuznetsov
+
+This product includes educational network-programming projects developed as a university
+course collection (2019), refactored in 2026.
+
+Third-party components are not vendored in this repository. Go module dependencies are
+declared in kv-store-service/go.mod and fetched by the Go toolchain at build time; each
+dependency remains under its own license terms.
