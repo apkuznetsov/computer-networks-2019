@@ -2,7 +2,7 @@
 
 # Компьютерные сети (2019)
 
-![CI](https://github.com/apkuznetsov/computer-networks-2019/actions/workflows/ci.yml/badge.svg?branch=refactoring) ![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go) ![.NET 10](https://img.shields.io/badge/dotnet-10.0--windows-512BD4?logo=dotnet) ![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
+![CI](https://github.com/apkuznetsov/computer-networks-2019/actions/workflows/ci.yml/badge.svg?branch=main) ![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go) ![.NET 10](https://img.shields.io/badge/dotnet-10.0--windows-512BD4?logo=dotnet) ![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 Коллекция из десяти сетевых проектов на Go, Java и C#, написанных по заданиям университетского
 курса компьютерных сетей. Протоколы реализованы вручную там, где этого требовала задача:
