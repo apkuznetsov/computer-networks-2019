@@ -1,0 +1,55 @@
+name: pages
+
+# Publishes the browser workshop (Go → WebAssembly) to GitHub Pages.
+# The Pages site itself is created once by the repository owner
+# (build_type=workflow); this workflow only publishes into it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'demo/**'
+      - 'tlv-client-and-server/**'
+      - 'tftp-client-and-server/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+
+      - name: Build the workshop artifact
+        run: |
+          mkdir -p demo-out
+          cp demo/site/index.html demo/site/app.js demo/site/style.css demo-out/
+          cp demo/site/.nojekyll demo-out/
+          (cd demo/wasm && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o "$GITHUB_WORKSPACE/demo-out/main.wasm" .)
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" demo-out/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo-out
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
