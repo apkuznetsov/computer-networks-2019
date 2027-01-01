@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Networks (2019) — browser workshop</title>
+<meta name="description" content="Interactive WebAssembly demos of the Go codec labs: TLV framing and TFTP packet formats, compiled from the same sources as the repositories.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 data-i18n="title">Computer Networks (2019) — browser workshop</h1>
+    <p class="sub" data-i18n="sub">The byte-level labs, runnable without installing Go: the TLV and TFTP codecs below are compiled with WebAssembly from the very sources in the repository.</p>
+    <div class="meta">
+      <span id="engine" class="pill wait" data-i18n="loading">engine: loading…</span>
+      <a class="btn" href="https://github.com/apkuznetsov/computer-networks-2019" data-i18n="repo">repository</a>
+      <button id="lang" class="btn ghost" type="button">Русский</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="tlv">
+  <h2>1 · <span data-i18n="tlvh">TLV framing</span> <a class="src" href="https://github.com/apkuznetsov/computer-networks-2019/tree/main/tlv-client-and-server" data-i18n="src">source</a></h2>
+  <p data-i18n="tlvd">One type byte, a big-endian uint32 length, then the payload — the frame every message in <code>tlv-client-and-server</code> rides on.</p>
+  <div class="grid">
+    <div class="card">
+      <h3 data-i18n="encode">Encode</h3>
+      <label><span data-i18n="payload">Payload</span>
+        <textarea id="tlv-text" rows="3">payload.png</textarea></label>
+      <div class="row">
+        <label class="rad"><input type="radio" name="tlv-mode" value="string" checked> <span data-i18n="asString">tlv.String</span></label>
+        <label class="rad"><input type="radio" name="tlv-mode" value="binary"> <span data-i18n="asBinary">tlv.Binary</span></label>
+        <button id="tlv-encode" data-i18n="build">Build frame</button>
+      </div>
+      <div id="tlv-wire" class="wire"></div>
+      <div id="tlv-note" class="note"></div>
+      <p class="legend">
+        <i class="k type"></i><span data-i18n="l-type">type</span>
+        <i class="k len"></i><span data-i18n="l-len">length</span>
+        <i class="k payload"></i><span data-i18n="l-payload">payload</span>
+      </p>
+    </div>
+    <div class="card">
+      <h3 data-i18n="decode">Decode</h3>
+      <label><span data-i18n="hexin">Frame (hex)</span>
+        <input id="tlv-hex" spellcheck="false" value="02 00 00 00 02 68 69"></label>
+      <div class="row"><button id="tlv-decode" data-i18n="parse">Parse</button></div>
+      <dl id="tlv-out" class="fields"></dl>
+    </div>
+  </div>
+</section>
+
+<section id="tftp">
+  <h2>2 · <span data-i18n="tftph">TFTP packet formats</span> <a class="src" href="https://github.com/apkuznetsov/computer-networks-2019/tree/main/tftp-client-and-server" data-i18n="src">source</a></h2>
+  <p data-i18n="tftpd">RRQ / DATA / ACK / ERROR as marshalled by <code>MarshalBinary</code> in the lab — including its quirks, like the pre-incremented block number.</p>
+  <div class="grid">
+    <div class="card">
+      <h3 data-i18n="buildh">Build a packet</h3>
+      <label><span data-i18n="kind">Packet</span>
+        <select id="kind">
+          <option value="rrq">RRQ (read request)</option>
+          <option value="data">DATA</option>
+          <option value="ack">ACK</option>
+          <option value="err">ERROR</option>
+        </select></label>
+      <div class="fields-form">
+        <div data-k="rrq">
+          <label><span data-i18n="filename">Filename</span><input id="f-filename" value="payload.png"></label>
+          <label><span data-i18n="mode">Mode</span><input id="f-mode" value="octet"></label>
+        </div>
+        <div data-k="data" hidden>
+          <label><span data-i18n="block">Block (before increment)</span><input id="f-block" type="number" min="0" max="65535" value="0"></label>
+          <label><span data-i18n="chunk">Payload text</span><input id="f-payload" value="chunk-of-the-file"></label>
+        </div>
+        <div data-k="ack" hidden>
+          <label><span data-i18n="blockn">Block number</span><input id="f-ack-block" type="number" min="0" max="65535" value="3"></label>
+        </div>
+        <div data-k="err" hidden>
+          <label><span data-i18n="errcode">Error code</span>
+            <select id="f-code">
+              <option value="0">0 — not defined</option>
+              <option value="1" selected>1 — not found</option>
+              <option value="2">2 — access violation</option>
+              <option value="3">3 — disk full</option>
+              <option value="4">4 — illegal operation</option>
+              <option value="5">5 — unknown id</option>
+              <option value="6">6 — file exists</option>
+              <option value="7">7 — no such user</option>
+            </select></label>
+          <label><span data-i18n="msg">Message</span><input id="f-message" value="File not found"></label>
+        </div>
+      </div>
+      <div class="row"><button id="tftp-build" data-i18n="build2">Marshal</button></div>
+      <div id="tftp-wire" class="wire"></div>
+      <div id="tftp-note" class="note"></div>
+      <p class="legend">
+        <i class="k op"></i><span data-i18n="l-op">opcode</span>
+        <i class="k block"></i><span data-i18n="l-block">block</span>
+        <i class="k payload"></i><span data-i18n="l-payload">payload</span>
+        <i class="k errcode"></i><span data-i18n="l-errcode">code</span>
+        <i class="k str1"></i><span data-i18n="l-fn">filename</span>
+        <i class="k str2"></i><span data-i18n="l-mode">mode</span>
+        <i class="k message"></i><span data-i18n="l-msg">message</span>
+        <i class="k nul"></i><span data-i18n="l-nul">NUL</span>
+      </p>
+    </div>
+    <div class="card">
+      <h3 data-i18n="parseh">Parse raw bytes</h3>
+      <label><span data-i18n="hexin2">Datagram (hex)</span>
+        <input id="tftp-hex" spellcheck="false" value="0003 0001 63 68 75 6e 6b"></label>
+      <div class="row"><button id="tftp-parse" data-i18n="parse2">Unmarshal</button></div>
+      <dl id="tftp-out" class="fields"></dl>
+    </div>
+  </div>
+</section>
+
+<section id="labs">
+  <h2 data-i18n="labsh">The other labs</h2>
+  <p data-i18n="labsp">Socket-bound projects cannot run in a browser sandbox; everything else is a single command. The table mirrors the repository README.</p>
+  <div class="table-wrap"><table id="labs-table"></table></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p><a href="https://github.com/apkuznetsov/computer-networks-2019/blob/main/LICENSE">Apache-2.0</a> ·
+     <a href="https://github.com/apkuznetsov/computer-networks-2019#readme" data-i18n="readme">README (EN)</a> ·
+     <a href="https://github.com/apkuznetsov/computer-networks-2019/blob/main/README-ru.md" data-i18n="readmeru">README (RU)</a></p>
+</footer>
+
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
