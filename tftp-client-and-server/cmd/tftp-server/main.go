@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"tftp"
+	"github.com/apkuznetsov/computer-networks-2019/tftp"
 )
 
 // tftp-server раздаёт один и тот же файл всем RRQ-запросам (учебная реализация

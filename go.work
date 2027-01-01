@@ -8,4 +8,5 @@ use (
 	./tlv-client-and-server
 	./udp-client-and-server
 	./kv-store-service
+	./demo/wasm
 )
