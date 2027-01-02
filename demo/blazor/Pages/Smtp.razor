@@ -1,0 +1,76 @@
+@page "/smtp"
+@inject IJSRuntime JS
+
+<h3>SMTP · MIME builder</h3>
+<p class="muted">The message is assembled by <code>Lab4.SendMessage.Build</code> — the exact code the
+WinForms client runs before <code>SmtpClient.Send</code>. The wire view below is rendered by the
+workshop (approximation: body/attachments always base64, Date stamped here).</p>
+
+<div class="fld"><label>From</label><input @bind="from" /></div>
+<div class="fld"><label>To (comma-separated — split the way the lab splits)</label><input @bind="to" /></div>
+<div class="fld"><label>Subject</label><input @bind="subject" /></div>
+<div class="fld"><label>Body</label><textarea rows="4" @bind="body"></textarea></div>
+<div class="fld"><label>Attachment (in memory; same generic octet-stream as a path file)</label>
+  <InputFile OnChange="OnFile" /></div>
+
+<button @onclick="Compose">Build message</button>
+@if (!string.IsNullOrEmpty(wire))
+{
+    <button @onclick="DownloadEml">Download .eml</button>
+}
+@if (error is not null)
+{
+    <span style="color:#cf222e">@error</span>
+}
+
+@if (!string.IsNullOrEmpty(wire))
+{
+    <h4 style="margin-top:16px">RFC-822 payload</h4>
+    <pre>@wire</pre>
+}
+
+@code {
+    private string from = "sender@example.com";
+    private string to = "alice@example.org, bob@example.org";
+    private string subject = "weekly report";
+    private string body = "attached below";
+    private string? fileName;
+    private byte[]? fileBytes;
+    private string wire = "";
+    private string? error;
+
+    private async Task OnFile(InputFileChangeEventArgs e)
+    {
+        error = null;
+        var f = e.File;
+        fileName = f.Name;
+        using var ms = new MemoryStream();
+        await f.OpenReadStream(16 * 1024 * 1024).CopyToAsync(ms);
+        fileBytes = ms.ToArray();
+    }
+
+    private void Compose()
+    {
+        error = null; wire = "";
+        try
+        {
+            using var mail = SendMessage.Build(from, to, subject, body, "");
+            if (fileName is not null && fileBytes is not null)
+            {
+                var stream = new MemoryStream(fileBytes);
+                SendMessage.AddMemoryAttachment(mail, stream, fileName);
+            }
+            wire = Rfc822Renderer.Render(mail);
+        }
+        catch (Exception exc)
+        {
+            error = exc.Message;
+        }
+    }
+
+    private async Task DownloadEml()
+    {
+        await JS.InvokeVoidAsync("demoDownload", "message.eml",
+            Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(wire)));
+    }
+}

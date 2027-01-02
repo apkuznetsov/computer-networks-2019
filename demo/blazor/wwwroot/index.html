@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>C# workshop — Computer Networks (2019)</title>
+    <base href="./" />
+    <link rel="icon" href="data:,">
+    <script type="importmap"></script>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+        textarea, input, pre { font: 13px ui-monospace, Menlo, Consolas, monospace; width: 100%; box-sizing: border-box; }
+        .fld { margin: 10px 0; }
+        .fld label { display: block; font-size: 13px; color: #667; margin-bottom: 3px; }
+        button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 1px solid #0969da; background: #0969da; color: #fff; cursor: pointer; margin-right: 8px; }
+        pre { background: #f6f8fa; border: 1px solid #d8dee6; border-radius: 8px; padding: 12px; overflow: auto; }
+        table { border-collapse: collapse; }
+        td, th { border-bottom: 1px solid #d8dee6; padding: 5px 10px; text-align: left; font-size: 13.5px; }
+        a { color: #0969da; }
+        .muted { color: #667; font-size: 13px; }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <p style="padding:20px">Loading the .NET runtime…</p>
+    </div>
+
+    <div id="blazor-error-ui" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#cf222e;color:#fff;padding:10px 20px">
+        An unhandled error has occurred.
+        <a href="." class="reload" style="color:#fff">Reload</a>
+    </div>
+    <script>
+        window.demoDownload = (name, base64) => {
+            const a = document.createElement('a');
+            a.href = 'data:application/octet-stream;base64,' + base64;
+            a.download = name;
+            a.click();
+        };
+    </script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

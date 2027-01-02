@@ -59,9 +59,9 @@ const I18N = {
       ["tlv-client-and-server", "Go", "TLV-фрейминг, два типа нагрузки за одним интерфейсом", "go test ./tlv-client-and-server/..."],
       ["http-clients", "Go", "десять HTTP-демонстраций-тестов (httptest, без интернета)", "go test ./http-clients/..."],
       ["kv-store-service", "Go", "REST key-value с журналом транзакций и replay при старте", "go run . + curl"],
-      ["http-client-web-crawler", "Java", "Swing-краулер: список серверов, упомянутых на сайте", "javac + java"],
-      ["ftp-client", "C#", "обозреватель дерева каталогов FTP (WinForms)", "dotnet build (Windows)"],
-      ["smtp-client", "C#", "отправщик SMTP: несколько получателей, вложение (WinForms)", "dotnet build (Windows)"],
+      ["http-client-web-crawler", "Java", "Swing-краулер: список серверов, упомянутых на сайте", "движок — секция 3 выше; UI: javac + java"],
+      ["ftp-client", "C#", "обозреватель дерева каталогов FTP (WinForms)", "парсер LIST — цех C# (кнопка сверху)"],
+      ["smtp-client", "C#", "отправщик SMTP: несколько получателей, вложение (WinForms)", "MIME-конструктор — цех C# (кнопка сверху)"],
     ],
     colNames: ["лаборатория", "стек", "что внутри", "проверка"],
   },
@@ -74,6 +74,21 @@ const ENGINE_TEXT = {
   bad: { en: "engine failed — a modern browser is required", ru: I18N.ru.failed },
 };
 let engineState = "loading";
+
+const I18N_EXTRA = {
+  javah: { en: "Java web crawler engine", ru: "Движок Java-краулера" },
+  javap: { en: "The crawler's parsing regexes, running as JavaScript compiled from the same WebcrawlingParsing.java (TeaVM). Browsers cannot fetch arbitrary sites (CORS), so paste page HTML instead: you get the title, every resolved link, and the linked hosts — the same output the Swing app shows.",
+           ru: "Регэкспрешны краулера исполняются как JavaScript, скомпилированный из того же WebcrawlingParsing.java (TeaVM). Браузер не может качать произвольные сайты (CORS), поэтому вставьте HTML страницы: получите заголовок, все разрешённые ссылки и хосты — тот же вывод, что у Swing-приложения." },
+  baseu: { en: "Base URL", ru: "Базовый URL" },
+  htmlin: { en: "Page HTML", ru: "HTML страницы" },
+  runparse: { en: "Crawl this page", ru: "Обработать страницу" },
+  resulth: { en: "Result", ru: "Результат" },
+  csharpbtn: { en: "C# workshop", ru: "Цех C#" },
+  f_title: { en: "title", ru: "заголовок" },
+  f_links: { en: "links", ru: "ссылки" },
+  f_hosts: { en: "hosts", ru: "хосты" },
+  javawait: { en: "Java engine still loading…", ru: "Java-движок ещё загружается…" },
+};
 let lang = localStorage.getItem("lang") || "en";
 
 function captureEN() {
@@ -85,15 +100,21 @@ function captureEN() {
 }
 
 function applyLang() {
-  const dict = lang === "ru" ? I18N.ru : EN;
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.dataset.i18n;
-    if (dict[k] != null) el.textContent = dict[k];
+    const v = tr(k);
+    if (v != null) el.textContent = v;
   });
   document.getElementById("lang").textContent = lang === "ru" ? "English" : "Русский";
   renderLabs();
   setEngine(engineState);
+}
+
+function tr(k) {
+  if (I18N_EXTRA[k]) return I18N_EXTRA[k][lang];
+  const dict = lang === "ru" ? I18N.ru : EN;
+  return dict[k] ?? EN[k];
 }
 
 document.getElementById("lang").addEventListener("click", () => {
@@ -158,6 +179,21 @@ async function maybeSelftest() {
     out.push(dp.ok && dp.fields.block === "1" && dp.fields.payload === "chunk-of-the-file" ? "DATA PASS" : "DATA FAIL " + (dp.error || JSON.stringify(dp.fields)));
   } catch (e) {
     out.push("EXCEPTION " + e);
+  }
+  try {
+    if (window.netlabsJava) {
+      const cases = await (await fetch("expected.json")).json();
+      let ok = true;
+      for (const tc of cases) {
+        const html = await (await fetch("fixtures/" + tc.fixture)).text();
+        if (window.netlabsJava.parse(tc.base, html) !== JSON.stringify(tc.out)) { ok = false; out.push("JAVA-" + tc.fixture + " FAIL"); }
+      }
+      if (ok) out.push("JAVA-GOLDEN PASS (" + cases.length + ")");
+    } else {
+      out.push("JAVA engine absent");
+    }
+  } catch (e) {
+    out.push("JAVA EXCEPTION " + e);
   }
   const div = document.createElement("pre");
   div.id = "selftest";
@@ -238,6 +274,43 @@ function elNoteFor(id) {
 
 /* ---------- TFTP ---------- */
 
+/* ---------- Java crawler (TeaVM engine, loaded alongside the Go one) ---------- */
+
+async function loadJavaEngine() {
+  await new Promise((res) => {
+    const s = document.createElement("script");
+    s.src = "crawler.js";
+    s.onload = res;
+    s.onerror = res;
+    document.head.appendChild(s);
+  });
+  // TeaVM's UMD bundle exposes the Java entry as window.main; invoking it
+  // installs globalThis.netlabsJava (see demo/crawler-java Bridge)
+  if (typeof window.main === "function") window.main();
+}
+
+async function javaPreset() {
+  try {
+    const r = await fetch("fixtures/one.html");
+    if (r.ok) document.getElementById("java-html").value = await r.text();
+  } catch (e) { /* textarea stays editable anyway */ }
+}
+
+document.getElementById("java-parse").addEventListener("click", () => {
+  const note = document.getElementById("java-note");
+  if (!window.netlabsJava) { note.textContent = tr("javawait"); return; }
+  note.textContent = "";
+  const data = JSON.parse(window.netlabsJava.parse(
+    document.getElementById("java-base").value,
+    document.getElementById("java-html").value,
+  ));
+  renderFields(document.getElementById("java-out"), [
+    [tr("f_title"), data.title || "—"],
+    [tr("f_links") + " (" + data.links.length + ")", data.links.join("\n") || "—"],
+    [tr("f_hosts") + " (" + data.hosts.length + ")", data.hosts.join(", ") || "—"],
+  ]);
+});
+
 const kindSel = document.getElementById("kind");
 kindSel.addEventListener("change", () => {
   document.querySelectorAll("[data-k]").forEach((d) => { d.hidden = d.dataset.k !== kindSel.value; });
@@ -305,12 +378,13 @@ const LABS_EN = [
   ["tlv-client-and-server", "Go", "TLV framing, two payload types behind one interface", "go test ./tlv-client-and-server/..."],
   ["http-clients", "Go", "ten HTTP demos-as-tests (httptest, offline)", "go test ./http-clients/..."],
   ["kv-store-service", "Go", "REST key-value with a transaction log replayed on startup", "go run . + curl"],
-  ["http-client-web-crawler", "Java", "Swing crawler: remote servers referenced by a site", "javac + java"],
-  ["ftp-client", "C#", "FTP directory-tree browser (WinForms)", "dotnet build (Windows)"],
-  ["smtp-client", "C#", "SMTP sender: multiple recipients, attachment (WinForms)", "dotnet build (Windows)"],
+  ["http-client-web-crawler", "Java", "Swing crawler: remote servers referenced by a site", "engine in section 3 above; UI: javac + java"],
+  ["ftp-client", "C#", "FTP directory-tree browser (WinForms)", "LIST parser — C# workshop (button above)"],
+  ["smtp-client", "C#", "SMTP sender: multiple recipients, attachment (WinForms)", "MIME builder — C# workshop (button above)"],
 ];
 
 /* ---------- init ---------- */
 
 applyLang();
 bootWasm();
+loadJavaEngine().then(javaPreset);

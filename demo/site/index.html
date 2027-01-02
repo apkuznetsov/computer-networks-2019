@@ -15,6 +15,7 @@
     <p class="sub" data-i18n="sub">The byte-level labs, runnable without installing Go: the TLV and TFTP codecs below are compiled with WebAssembly from the very sources in the repository.</p>
     <div class="meta">
       <span id="engine" class="pill wait" data-i18n="loading">engine: loading…</span>
+      <a class="btn" href="csharp/" data-i18n="csharpbtn">C# workshop</a>
       <a class="btn" href="https://github.com/apkuznetsov/computer-networks-2019" data-i18n="repo">repository</a>
       <button id="lang" class="btn ghost" type="button">Русский</button>
     </div>
@@ -119,6 +120,28 @@
 </section>
 
 <section id="labs">
+  <h2>3 · <span data-i18n="javah">Java web crawler engine</span> <a class="src" href="https://github.com/apkuznetsov/computer-networks-2019/tree/main/http-client-web-crawler" data-i18n="src">source</a></h2>
+  <p data-i18n="javap">The crawler's parsing regexes, running as JavaScript compiled from the same
+    <code>WebcrawlingParsing.java</code> (TeaVM). Browsers cannot fetch arbitrary sites (CORS), so paste
+    page HTML instead: you get the title, every resolved link, and the linked hosts — the same output the
+    Swing app shows.</p>
+  <div class="grid">
+    <div class="card">
+      <label><span data-i18n="baseu">Base URL</span>
+        <input id="java-base" spellcheck="false" value="http://www.ssau.ru/index.html"></label>
+      <label><span data-i18n="htmlin">Page HTML</span>
+        <textarea id="java-html" rows="7"></textarea></label>
+      <div class="row"><button id="java-parse" data-i18n="runparse">Crawl this page</button></div>
+      <div id="java-note" class="note"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="resulth">Result</h3>
+      <dl id="java-out" class="fields"></dl>
+    </div>
+  </div>
+</section>
+
+<section id="morelabs">
   <h2 data-i18n="labsh">The other labs</h2>
   <p data-i18n="labsp">Socket-bound projects cannot run in a browser sandbox; everything else is a single command. The table mirrors the repository README.</p>
   <div class="table-wrap"><table id="labs-table"></table></div>

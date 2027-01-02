@@ -1,0 +1,5 @@
+[
+  {"fixture": "one.html", "base": "http://www.ssau.ru/index.html", "out": {"title":"Кафедра вычислительной техники — Main Page","links":["https://docs.ssau.ru/start","http://www.ssau.ru/index.html/dept/index.html","http://www.ssau.ru/research/list.html","http://cdn.example.com/static/a.css","http://www.ssau.ru/mailto:dept@example.org","http://www.ssau.ru/../up/one.html","http://www.ssau.ru/two.html","http://www.ssau.ru/ spaced%20name.html"],"hosts":["docs.ssau.ru","www.ssau.ru","cdn.example.com"]}}
+,
+  {"fixture": "two.html", "base": "http://www.ssau.ru/index.html", "out": {"title":"","links":["https://a.example/x","https://b.example/y","https://a.example/z"],"hosts":["a.example","b.example"]}}
+]

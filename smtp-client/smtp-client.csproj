@@ -11,4 +11,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../lib/SmtpCore/SmtpCore.csproj" />
+  </ItemGroup>
+
 </Project>

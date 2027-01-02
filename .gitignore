@@ -5,9 +5,11 @@
 *.dylib
 *.iml
 
-*/out/*
-*/obj/*
-*/bin/*
+# any-depth build artifacts (dotnet bin/obj, maven target, generic out)
+bin/
+obj/
+out/
+target/
 
 .idea/
 */.vs/*

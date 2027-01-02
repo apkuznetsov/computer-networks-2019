@@ -1,0 +1,19 @@
+@page "/"
+
+<h3>The C# half of the browser workshop</h3>
+
+<p>Two WinForms-lab cores, compiled with the same .NET 10 assemblies the desktop apps use:
+the SMTP <b>message builder</b> (<code>Lab4.SendMessage</code>, no network in the browser —
+wire rendering only) and the FTP <b>LIST parser</b> (<code>Lab3.FtpListParser</code>).</p>
+
+<div id="csharp-ready" style="display:inline-block;padding:4px 10px;border-radius:999px;background:#dafbe1;color:#116329;font-family:ui-monospace,Menlo,monospace;font-size:12.5px">
+  C# runtime ready — same classes as the WinForms labs
+</div>
+
+<p style="margin-top:14px">
+  <a href="smtp">→ SMTP · MIME builder</a> — compose a message, see the RFC-822 body on the wire<br />
+  <a href="ftp">→ FTP · LIST parser</a> — paste a server's directory listing, watch the tree
+</p>
+
+<p class="muted">Socket work (actual sending, FTP walking) stays in the desktop clients: browsers
+do not get raw TCP sockets, and Pages has no backend to proxy them.</p>

@@ -1,0 +1,47 @@
+@page "/ftp"
+
+<h3>FTP · LIST parser</h3>
+<p class="muted">A <code>ListDirectoryDetails</code> response goes through <code>Lab3.FtpListParser</code> —
+the same rules the walking client applies per directory: skip self/parent dot references,
+classify by the permission column, and recover names that contain spaces.</p>
+
+<div class="fld"><label>Raw LIST response</label>
+  <textarea rows="10" @bind="raw"></textarea></div>
+
+<button @onclick="Parse">Parse</button>
+
+@if (entries is not null)
+{
+    <p style="margin-top:12px">
+        <b>@files</b> file(s), <b>@dirs</b> director(ies) —
+        these would become the next walk targets (directories) or leaf nodes (files)
+    </p>
+    <table>
+        <tr><th>name</th><th>kind</th></tr>
+        @foreach (var e in entries)
+        {
+            <tr><td>@e.Name</td><td>@(e.IsDirectory ? "directory" : "file")</td></tr>
+        }
+    </table>
+}
+
+@code {
+    private string raw =
+        "-rwxr-x---    1 1227     1000           18 Nov 20  2015 .bash_logout\r\n" +
+        "-rwxr-x---    1 1227     1000          193 Nov 20  2015 .bash_profile\r\n" +
+        "-rwxr-x---    1 1227     1000          231 Nov 21  2016 uploads.\r\n" +
+        "drwxr-x---    2 1227     1000         4096 Nov 21  2016 .log\r\n" +
+        "drwxr-x---    4 1227     1000         4096 Dec 07  2016 htdocs\r\n" +
+        "-rw-r--r--    1 1227     1000       115386 Sep 12  2018 My big report.txt\r\n" +
+        "dr-xr-xr--    2 1227     1000         4096 Dec 21  2016 test.test\r\n";
+
+    private List<FtpListParser.Entry>? entries;
+    private int files, dirs;
+
+    private void Parse()
+    {
+        entries = FtpListParser.Parse(raw);
+        files = entries.FindAll(e => !e.IsDirectory).Count;
+        dirs = entries.FindAll(e => e.IsDirectory).Count;
+    }
+}

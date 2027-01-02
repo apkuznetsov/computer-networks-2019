@@ -5,8 +5,9 @@
 ![CI](https://github.com/apkuznetsov/computer-networks-2019/actions/workflows/ci.yml/badge.svg?branch=main) ![Live demo](https://img.shields.io/badge/Live%20demo-browser%20workshop-blue?logo=githubpages&logoColor=white) ![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go) ![.NET 10](https://img.shields.io/badge/dotnet-10.0--windows-512BD4?logo=dotnet) ![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 🌐 **[Interactive browser workshop](https://apkuznetsov.github.io/computer-networks-2019/)** —
-the TLV and TFTP codecs run live in your browser, compiled with WebAssembly from these very
-Go modules (nothing is re-implemented for the page).
+the TLV and TFTP codecs (Go), the crawler's parsing engine (Java, compiled with TeaVM) and the
+SMTP/MIME + FTP/LIST labs (the WinForms class libraries running as Blazor WASM) all execute in
+your browser from these very sources; nothing is re-implemented for the page.
 
 A collection of ten network-programming projects in Go, Java, and C#, written for a
 university computer-networks course. Protocols are implemented by hand wherever that was
@@ -34,9 +35,11 @@ an append-only transaction log fits together in roughly 150 lines.
 
 A root `go.work` ties the seven Go modules together (Go 1.27+). Note that in workspace mode a
 bare `go test ./...` from the repo root does not work — the root is not itself a module — so use
-the directory prefixes above, or run the command inside a module. The `demo/` directory holds the
-WebAssembly workshop behind the live demo (a thin binding over the `tlv` and `tftp` codecs; the
-`pages` workflow publishes it to GitHub Pages).
+the directory prefixes above, or run the command inside a module. `lib/` holds the network-free
+class libraries extracted from the C# clients, `demo/` the browser workshop behind the live demo:
+a Go→WASM codec binding, a Blazor WASM app (`demo/blazor`), and a TeaVM build of the crawler's
+parser with a byte-for-byte JVM golden self-test (`demo/crawler-java`). The `pages` workflow
+publishes all three to GitHub Pages.
 
 ## Quickstart
 
