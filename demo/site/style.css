@@ -68,7 +68,7 @@ button { font: inherit; }
 .k.nul { background: var(--nul); }
 .fields { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 8px 0 0; font-family: var(--mono); font-size: 13px; }
 .fields dt { color: var(--mut); }
-.fields dd { margin: 0; overflow-wrap: anywhere; }
+.fields dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .fields-form { margin: 4px 0; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 12px; }

@@ -1,6 +1,9 @@
 name: pages
 
-# Publishes the browser workshop (Go → WebAssembly) to GitHub Pages.
+# Publishes the browser workshop to GitHub Pages:
+#   /            Go codec workshop (tlv, tftp) — Go → WebAssembly
+#   /crawler.js  web crawler engine — Java (real WebcrawlingParsing) → TeaVM
+#   /csharp/     SMTP/MIME + FTP/LIST workshop — Blazor WASM on the lab class libraries
 # The Pages site itself is created once by the repository owner
 # (build_type=workflow); this workflow only publishes into it.
 
@@ -9,8 +12,10 @@ on:
     branches: [main]
     paths:
       - 'demo/**'
+      - 'lib/**'
       - 'tlv-client-and-server/**'
       - 'tftp-client-and-server/**'
+      - 'http-client-web-crawler/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -36,13 +41,42 @@ jobs:
         with:
           go-version: '1.27'
 
-      - name: Build the workshop artifact
+      - name: Build the Go codec core
         run: |
           mkdir -p demo-out
           cp demo/site/index.html demo/site/app.js demo/site/style.css demo-out/
           cp demo/site/.nojekyll demo-out/
           (cd demo/wasm && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o "$GITHUB_WORKSPACE/demo-out/main.wasm" .)
           cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" demo-out/
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build the crawler engine (TeaVM)
+        run: mvn -q -B -f demo/crawler-java/pom.xml package
+
+      - name: Verify the crawler engine against the JVM golden file
+        run: node demo/crawler-java/selftest/verify.mjs demo/crawler-java/target/javascript/crawler.js
+
+      - name: Publish the C# workshop (Blazor WASM)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - run: |
+          dotnet publish demo/blazor -c Release -o blz-out
+          mkdir -p demo-out/csharp
+          cp -r blz-out/wwwroot/. demo-out/csharp/
+
+      - name: Bundle crawler assets
+        run: |
+          cp demo/crawler-java/target/javascript/crawler.js demo-out/
+          mkdir -p demo-out/fixtures
+          cp demo/crawler-java/selftest/fixtures/*.html demo-out/fixtures/
+          cp demo/crawler-java/selftest/expected.json demo-out/
 
       - uses: actions/configure-pages@v5
 

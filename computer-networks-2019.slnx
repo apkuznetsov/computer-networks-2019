@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/demo/" />
+  <Folder Name="/demo/blazor/">
+    <Project Path="demo/blazor/BlazorWorkshop.csproj" />
+  </Folder>
+  <Folder Name="/lib/">
+    <Project Path="lib/FtpCore/FtpCore.csproj" />
+    <Project Path="lib/SmtpCore/SmtpCore.csproj" />
+  </Folder>
   <Project Path="ftp-client/ftp-client.csproj" />
   <Project Path="smtp-client/smtp-client.csproj" />
 </Solution>

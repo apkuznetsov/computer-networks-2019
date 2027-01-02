@@ -5,8 +5,9 @@
 ![CI](https://github.com/apkuznetsov/computer-networks-2019/actions/workflows/ci.yml/badge.svg?branch=main) ![Live demo](https://img.shields.io/badge/Live%20demo-мастерская%20в%20браузере-blue?logo=githubpages&logoColor=white) ![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go) ![.NET 10](https://img.shields.io/badge/dotnet-10.0--windows-512BD4?logo=dotnet) ![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 🌐 **[Интерактивная мастерская в браузере](https://apkuznetsov.github.io/computer-networks-2019/)** —
-кодексы TLV и TFTP работают прямо в браузере: WebAssembly собран из этих же Go-модулей
-(для страницы ничего не переписано).
+кодексы TLV и TFTP (Go), движок краулера (Java, компиляция TeaVM) и лаборатории SMTP/MIME + FTP/LIST
+(классовые библиотеки WinForms-клиентов под Blazor WASM) исполняются прямо в браузере из этих же
+исходников — ничего для страницы не переписано.
 
 Коллекция из десяти сетевых проектов на Go, Java и C#, написанных по заданиям университетского
 курса компьютерных сетей. Протоколы реализованы вручную там, где этого требовала задача:
@@ -34,9 +35,10 @@ key-value-сервис с журналом транзакций и два дес
 
 Корневой `go.work` связывает семь Go-модулей (Go 1.27+). Замечание: в режиме workspace голая
 команда `go test ./...` из корня не работает — корень сам по себе не модуль; используйте
-префиксы каталогов из таблицы или запускайте команду внутри модуля. Каталог `demo/` содержит
-WebAssembly-мастерскую живого демо (тонкая обёртка над кодеками `tlv` и `tftp`; workflow `pages`
-публикует её на GitHub Pages).
+префиксы каталогов из таблицы или запускайте команду внутри модуля. В `lib/` лежат сетевой-свободные
+классовые библиотеки, вынесенные из C#-клиентов; `demo/` — мастерская живого демо: Go→WASM-обвязка
+кодеков, Blazor WASM-приложение (`demo/blazor`) и сборка парсера краулера через TeaVM с побайтовой
+самопроверкой по JVM-эталону (`demo/crawler-java`). Workflow `pages` публикует всё это на GitHub Pages.
 
 ## Быстрый старт
 
